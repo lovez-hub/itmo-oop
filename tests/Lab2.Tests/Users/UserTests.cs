@@ -47,4 +47,16 @@ public class UserTests
             new AddMessageStatus.AlreadyReaded(message.Title),
             result);
     }
+
+    [Fact]
+    public void DuplicateDeliveryKeepsReadStatus()
+    {
+        var user = new User("Test");
+        var message = new Message("Title", "Body", 1);
+        user.RecieveMessage(message);
+        user.MarkMessage(message);
+        user.RecieveMessage(message);
+        Assert.IsType<AddMessageStatus.Readed>(user.ReturnStatus(message));
+        Assert.Equal(0, user.GetUnreadMessagesCount());
+    }
 }

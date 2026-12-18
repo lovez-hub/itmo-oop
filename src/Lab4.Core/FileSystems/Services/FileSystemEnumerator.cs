@@ -16,6 +16,9 @@ public class FileSystemEnumerator
 
         foreach (string dir in Directory.EnumerateDirectories(path))
         {
+            if (new DirectoryInfo(dir).LinkTarget is not null)
+                continue;
+
             string dirName = Path.GetFileName(dir);
             entries.Add(new DirectoryEntry(
                 dir,
@@ -25,6 +28,9 @@ public class FileSystemEnumerator
 
         foreach (string file in Directory.EnumerateFiles(path))
         {
+            if (new FileInfo(file).LinkTarget is not null)
+                continue;
+
             entries.Add(new FileEntry(file, Path.GetFileName(file)));
         }
 

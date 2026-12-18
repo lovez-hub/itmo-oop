@@ -34,8 +34,16 @@ internal class DepositOperationHandler : IRequestHandler<Command, Response>
             };
         }
 
+        if (request.Amount <= 0)
+            return new Response(new DepositResultDto.Failure("Amount must be positive"));
+
+        cancellationToken.ThrowIfCancellationRequested();
         DepositResultDto result = success.Account.Deposit(new Money(request.Amount)).AsDto();
-        await _accountRepository.SaveAsync(success.Account, cancellationToken);
+        if (result is DepositResultDto.Success)
+        {
+            await _accountRepository.SaveAsync(success.Account, CancellationToken.None);
+        }
+
         return new Response(result);
     }
 }

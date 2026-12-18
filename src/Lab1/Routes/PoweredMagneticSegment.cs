@@ -18,9 +18,11 @@ public class PoweredMagneticSegment : RouteSegment
 
     public override AddSegmentResult TryPassSegment(Entities.Train train)
     {
-        bool appliedForce = train.TryApplyForce(Force);
+        if (!train.TryApplyForce(Force))
+            return new AddSegmentResult.Failure();
+
         train.CalculateTime(Distance);
-        if (!appliedForce || train.Time == -1)
+        if (train.Time == -1)
             return new AddSegmentResult.Failure();
         return new AddSegmentResult.Success();
     }

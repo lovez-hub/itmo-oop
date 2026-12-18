@@ -42,9 +42,22 @@ public class PathResolver
 
     public bool IsPathWithinConnection(FilePath path)
     {
-        string connection = Path.GetFullPath(_connectionPath.Value);
-        string normalized = Path.GetFullPath(path.Value);
-        return normalized.StartsWith(connection, StringComparison.OrdinalIgnoreCase);
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_connectionPath.Value));
+        string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path.Value));
+        StringComparison comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        while (!string.Equals(root, target, comparison))
+        {
+            string? parent = Path.GetDirectoryName(target);
+            if (parent is null || new FileInfo(target).LinkTarget is not null)
+                return false;
+
+            target = parent;
+        }
+
+        return true;
     }
 
     private FilePath ResolveFromLocalPath(FilePath path)

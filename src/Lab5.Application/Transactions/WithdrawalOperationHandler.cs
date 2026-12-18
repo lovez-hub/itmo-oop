@@ -38,11 +38,14 @@ internal class WithdrawalOperationHandler : IRequestHandler<Command, Response>
             };
         }
 
-        WithdrawalResultDto result = success.Account.Withdrawal(new Money(request.Amount)).AsDto();
+        if (request.Amount <= 0)
+            return new Response(new WithdrawalResultDto.Failure("Amount must be positive"));
 
+        cancellationToken.ThrowIfCancellationRequested();
+        WithdrawalResultDto result = success.Account.Withdrawal(new Money(request.Amount)).AsDto();
         if (result is WithdrawalResultDto.Success)
         {
-            await _accountRepository.SaveAsync(success.Account, cancellationToken);
+            await _accountRepository.SaveAsync(success.Account, CancellationToken.None);
         }
 
         return new Response(result);

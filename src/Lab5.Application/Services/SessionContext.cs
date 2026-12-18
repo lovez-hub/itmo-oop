@@ -21,6 +21,9 @@ public class SessionContext : ISessionContext
         Guid sessionId,
         CancellationToken cancellationToken = default)
     {
+        if (sessionId == Guid.Empty)
+            return new SessionContextResult.SessionNotFound();
+
         ISession? session = await _sessionRepository.FindByIdAsync(new SessionId(sessionId), cancellationToken);
 
         if (session is null)

@@ -38,6 +38,9 @@ public class TreeOperations
 
     public OperationResult TreeList(Depth depth, TreeRender render)
     {
+        if (!_pathResolver.IsPathWithinConnection(_pathResolver.LocalPath))
+            return new OperationResult.Failure("Directory outside connection or symbolic link");
+
         IReadOnlyList<FileSystemEntryBase> entries = _enumerator.EnumerateEntries(
             _pathResolver.LocalPath.Value,
             depth);

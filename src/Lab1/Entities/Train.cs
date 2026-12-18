@@ -18,6 +18,13 @@ public class Train : ITrain
 
     public Train(double weight, double maxAllowedForce, double accuracy)
     {
+        if (!double.IsFinite(weight) || weight <= 0)
+            throw new ArgumentOutOfRangeException(nameof(weight));
+        if (!double.IsFinite(accuracy) || accuracy <= 0)
+            throw new ArgumentOutOfRangeException(nameof(accuracy));
+        if (!double.IsFinite(maxAllowedForce) || maxAllowedForce < 0)
+            throw new ArgumentOutOfRangeException(nameof(maxAllowedForce));
+
         Weight = weight;
         MaxAllowedForce = maxAllowedForce;
         Accuracy = accuracy;
@@ -38,7 +45,7 @@ public class Train : ITrain
 
     public bool TryApplyForce(double force)
     {
-        if (CheckMaxAllowedForce(force))
+        if (!double.IsFinite(force) || Math.Abs(force) > MaxAllowedForce || !double.IsFinite(force / Weight))
         {
             return false;
         }
@@ -50,32 +57,25 @@ public class Train : ITrain
 
     public void CalculateTime(double distance)
     {
-        if (Speed == 0 && Acceleration == 0)
-        {
-            Time = -1;
-            return;
-        }
+        if (!double.IsFinite(distance) || distance < 0)
+            throw new ArgumentOutOfRangeException(nameof(distance));
 
+        double delta = Acceleration * Accuracy;
+        double rounded = Math.Round(delta, 1);
+        double velocityStep = rounded == 0 ? delta : rounded;
         while (distance > 0)
         {
-            Speed += Math.Round(Acceleration * Accuracy, 1);
-            if (Speed < 0)
+            double nextSpeed = Speed + velocityStep;
+            double remaining = distance - (nextSpeed * Accuracy);
+            if (nextSpeed <= 0 || !double.IsFinite(nextSpeed) || remaining >= distance)
             {
                 Time = -1;
                 return;
             }
 
-            double traveledDistance = Speed * Accuracy;
-            distance -= traveledDistance;
-            if (distance <= 0)
-                break;
-
+            Speed = nextSpeed;
             Time += Accuracy;
+            distance = remaining;
         }
-    }
-
-    private bool CheckMaxAllowedForce(double force)
-    {
-        return force > MaxAllowedForce;
     }
 }

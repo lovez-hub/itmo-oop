@@ -32,7 +32,7 @@ public class User : IUser
 
     public void RecieveMessage(IMessage message)
     {
-        _messages.Add(message, new AddMessageStatus.Unreaded(message.Title));
+        _messages.TryAdd(message, new AddMessageStatus.Unreaded(message.Title));
     }
 
     public AddMessageStatus ReturnStatus(IMessage message)

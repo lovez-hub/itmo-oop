@@ -9,6 +9,8 @@ public interface IAccountRepository
 
     Task<Account?> FindByNumberAsync(AccountNumber accountNumber, CancellationToken cancellationToken = default);
 
+    Task<bool> TryAddAsync(Account account, CancellationToken cancellationToken = default);
+
     Task SaveAsync(Account account, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyCollection<Account>> GetAllAsync(CancellationToken cancellationToken = default);

@@ -118,4 +118,14 @@ public class ModifierDefense
         clone.TakeDamage(5);
         Assert.Equal(cloneInitialHealth, clone.Health.Value);
     }
+
+    [Fact]
+    public void ClonePreservesSpentShield()
+    {
+        var shielded = new MagicShieldModifer(new CombatAnalystFactory().CreateCreature());
+        shielded.TakeDamage(1);
+        ICreature copy = shielded.Clone();
+        copy.TakeDamage(1);
+        Assert.Equal(shielded.Health.Value - 1, copy.Health.Value);
+    }
 }

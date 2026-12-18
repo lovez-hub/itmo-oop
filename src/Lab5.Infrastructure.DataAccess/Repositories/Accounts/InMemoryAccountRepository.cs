@@ -6,35 +6,70 @@ namespace Itmo.ObjectOrientedProgramming.Lab5.Infrastructure.DataAccess.Reposito
 
 public class InMemoryAccountRepository : IAccountRepository
 {
+    private readonly Lock _sync = new();
+
     private readonly Dictionary<AccountId, Account> _accounts = new();
+
+    private readonly Dictionary<AccountNumber, AccountId> _numbers = new();
+
+    public Task<bool> TryAddAsync(Account account, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        lock (_sync)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_accounts.ContainsKey(account.Id) || !_numbers.TryAdd(account.Number, account.Id))
+                return Task.FromResult(false);
+
+            _accounts.Add(account.Id, account);
+            return Task.FromResult(true);
+        }
+    }
 
     public Task SaveAsync(Account account, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
+        lock (_sync)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_numbers.TryGetValue(account.Number, out AccountId? owner) && owner != account.Id)
+                throw new InvalidOperationException("Account number already exists");
 
-        _accounts[account.Id] = account;
-        return Task.CompletedTask;
+            if (_accounts.TryGetValue(account.Id, out Account? existing) && existing.Number != account.Number)
+                throw new InvalidOperationException("Account number cannot change");
+
+            _numbers[account.Number] = account.Id;
+            _accounts[account.Id] = account;
+            return Task.CompletedTask;
+        }
     }
 
     public Task<Account?> FindByIdAsync(AccountId accountId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(accountId);
-        _accounts.TryGetValue(accountId, out Account? account);
-
-        return Task.FromResult(account);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_sync)
+        {
+            return Task.FromResult(_accounts.GetValueOrDefault(accountId));
+        }
     }
 
     public Task<Account?> FindByNumberAsync(AccountNumber accountNumber, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(accountNumber);
-        Account? account = _accounts.Values
-            .FirstOrDefault(a => a.Number.Equals(accountNumber));
-        return Task.FromResult(account);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_sync)
+        {
+            return Task.FromResult(_numbers.TryGetValue(accountNumber, out AccountId? id) ? _accounts[id] : null);
+        }
     }
 
     public Task<IReadOnlyCollection<Account>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        IReadOnlyCollection<Account> accounts = _accounts.Values.ToList().AsReadOnly();
-        return Task.FromResult(accounts);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_sync)
+        {
+            return Task.FromResult<IReadOnlyCollection<Account>>(_accounts.Values.ToArray());
+        }
     }
 }

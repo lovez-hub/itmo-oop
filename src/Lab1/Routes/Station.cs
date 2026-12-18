@@ -21,7 +21,7 @@ public class Station : RouteSegment
         train.ResetAcceleration();
         train.ResetForce();
         train.CalculateTime(Distance);
-        if (train.Speed > AllowedSpeed)
+        if (train.Time == -1 || train.Speed > AllowedSpeed)
         {
             return new AddSegmentResult.Failure();
         }

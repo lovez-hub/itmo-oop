@@ -22,6 +22,9 @@ internal class CreateAccountHandler : IRequestHandler<Command, Response>
 
     public async ValueTask<Response> Handle(Command request, CancellationToken cancellationToken)
     {
+        if (request.SessionId == Guid.Empty)
+            return new Response(new CreateAccountResultDto.SessionNotFound());
+
         ISession? session = await _sessionRepository.FindByIdAsync(new SessionId(request.SessionId), cancellationToken);
         if (session is null)
         {
@@ -34,19 +37,14 @@ internal class CreateAccountHandler : IRequestHandler<Command, Response>
         }
 
         var accountNumber = new AccountNumber(request.AccountNumber);
-        Account? existAccount = await _accountRepository.FindByNumberAsync(accountNumber, cancellationToken);
-        if (existAccount is not null)
-        {
-            return new Response(new CreateAccountResultDto.AccountAlreadyExists());
-        }
-
         var accountId = AccountId.New();
         var pinCode = new PinCode(request.PinCode);
         var balance = new Money(request.Balance);
 
         var account = new Account(accountId, accountNumber, balance, pinCode);
 
-        await _accountRepository.SaveAsync(account, cancellationToken);
+        if (!await _accountRepository.TryAddAsync(account, cancellationToken))
+            return new Response(new CreateAccountResultDto.AccountAlreadyExists());
 
         return new Response(new CreateAccountResultDto.Success(account));
     }

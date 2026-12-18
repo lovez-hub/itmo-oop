@@ -21,6 +21,9 @@ public class MagicShieldModifer : CreatureModifer
 
     public override ICreature Clone()
     {
-        return new MagicShieldModifer(Creature.Clone());
+        return new MagicShieldModifer(Creature.Clone())
+        {
+            _shieldActive = _shieldActive,
+        };
     }
 }

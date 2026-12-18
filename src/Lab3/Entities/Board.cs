@@ -63,7 +63,7 @@ public class Board : IBoard, IPrototype<Board>
         var cloneBoard = new Board();
         foreach (ICreature creature in _creatures)
         {
-            cloneBoard.AddCreature(creature.Clone());
+            cloneBoard.AddCreature(creature);
         }
 
         return cloneBoard;

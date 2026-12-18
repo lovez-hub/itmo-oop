@@ -24,8 +24,6 @@ public class AccelAboveStationSpeedAccelToRouteSpeed
         routeServices.AddSegment(new PoweredMagneticSegment(100, -935));
         AddRouteResult result = routeServices.TryPassRoute(train);
 
-        Console.WriteLine("sadasdasdasd" + train.Time);
-
         Assert.True(result is AddRouteResult.Success);
     }
 }

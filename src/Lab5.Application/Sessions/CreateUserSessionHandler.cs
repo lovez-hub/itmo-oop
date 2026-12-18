@@ -21,6 +21,9 @@ internal class CreateUserSessionHandler : IRequestHandler<Command, Response>
 
     public async ValueTask<Response> Handle(Command request, CancellationToken cancellationToken)
     {
+        if (request.AccountId == Guid.Empty)
+            return new Response(new AuthenticationResultDto.AccountNotFound("Account not found"));
+
         Account? account =
             await _accountRepository.FindByIdAsync(new AccountId(request.AccountId), cancellationToken);
         if (account is null)
