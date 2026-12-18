@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM - Banking System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .result-success {
+            background: rgba(56, 239, 125, 0.2);
+            border: 1px solid #38ef7d;
+        }
+
+        .result-error {
+            background: rgba(244, 92, 67, 0.2);
+            border: 1px solid #f45c43;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .balance-display {
+            font-size: 36px;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .session-info {
+            font-size: 12px;
+            opacity: 0.6;
+            word-break: break-all;
+            margin-top: 10px;
+        }
+
+        .history-item {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .history-deposit {
+            border-left: 3px solid #38ef7d;
+        }
+
+        .history-withdrawal {
+            border-left: 3px solid #f45c43;
+        }
+
+        .history-empty {
+            opacity: 0.6;
+            text-align: center;
+        }
+
+        .history-error {
+            color: #f45c43;
+        }
+
+        .history-meta {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .history-right {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏧 ATM</h1>
+
+    <div class="card" id="adminPanel">
+        <h2>👨‍💼 Admin Login</h2>
+        <div class="form-group">
+            <label for="adminPassword">System Password</label>
+            <input type="password" id="adminPassword" placeholder="Enter password">
+        </div>
+        <button class="btn-primary" onclick="loginAdmin()">Login as Admin</button>
+        <div id="adminResult" class="result hidden"></div>
+    </div>
+
+    <div class="card hidden" id="createAccountPanel">
+        <h2>➕ Create Account</h2>
+        <div class="form-group">
+            <label for="newAccountNumber">Account Number</label>
+            <input type="text" id="newAccountNumber" placeholder="1234567890">
+        </div>
+        <div class="form-group">
+            <label for="newPinCode">PIN Code (4 digits)</label>
+            <input type="text" id="newPinCode" maxlength="4" placeholder="1234">
+        </div>
+        <div class="form-group">
+            <label for="newBalance">Initial Balance</label>
+            <input type="number" id="newBalance" placeholder="1000">
+        </div>
+        <button class="btn-success" onclick="createAccount()">Create Account</button>
+        <div id="createAccountResult" class="result hidden"></div>
+    </div>
+
+    <div class="card" id="userLoginPanel">
+        <h2>🔐 Account Login</h2>
+        <div class="form-group">
+            <label for="accountId">Account ID (GUID)</label>
+            <input type="text" id="accountId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+        </div>
+        <div class="form-group">
+            <label for="pinCode">PIN Code</label>
+            <input type="password" id="pinCode" maxlength="4" placeholder="****">
+        </div>
+        <button class="btn-primary" onclick="loginUser()">Login</button>
+        <div id="userLoginResult" class="result hidden"></div>
+    </div>
+
+    <div class="card hidden" id="operationsPanel">
+        <h2>💳 Account Operations</h2>
+        <div class="balance-display">
+            Balance: $<span id="currentBalance">0</span>
+        </div>
+        <div class="form-group">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" placeholder="Enter amount">
+        </div>
+        <div class="actions">
+            <button class="btn-success" onclick="deposit()">Deposit</button>
+            <button class="btn-danger" onclick="withdraw()">Withdraw</button>
+        </div>
+        <button class="btn-secondary" style="margin-top: 10px;" onclick="getHistory()">📋 History</button>
+        <button class="btn-secondary" style="margin-top: 10px;" onclick="logout()">🚪 Logout</button>
+        <div id="operationResult" class="result hidden"></div>
+        <div class="session-info">Session: <span id="sessionDisplay"></span></div>
+    </div>
+
+    <div class="card hidden" id="historyPanel">
+        <h2>📋 Transaction History</h2>
+        <div id="historyList"></div>
+        <button class="btn-secondary" onclick="hideHistory()">Close</button>
+    </div>
+</div>
+
+<script>
+    const API_BASE = '/api';
+    let adminSessionId = null;
+    let userSessionId = null;
+
+    /**
+     * @param {string|object} data
+     * @returns {string}
+     */
+    function extractErrorMessage(data) {
+        if (typeof data === 'string') {
+            return data;
+        }
+        if (data !== null && typeof data === 'object') {
+            if ('message' in data) return String(data.message);
+            if ('Message' in data) return String(data.Message);
+            if ('error' in data) return String(data.error);
+            if ('title' in data) return String(data.title);
+            return JSON.stringify(data);
+        }
+        return 'Unknown error';
+    }
+
+    /**
+     * @param {string} elementId
+     * @param {string} message
+     * @param {boolean} isSuccess
+     */
+    function showResult(elementId, message, isSuccess) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.textContent = message;
+        el.className = 'result ' + (isSuccess ? 'result-success' : 'result-error');
+    }
+
+    /**
+     * @param {Response} res
+     * @returns {Promise<object|string>}
+     */
+    async function parseResponse(res) {
+        const text = await res.text();
+        try {
+            return JSON.parse(text);
+        } catch {
+            return text;
+        }
+    }
+
+    async function loginAdmin() {
+        const passwordInput = document.getElementById('adminPassword');
+        const password = passwordInput ? passwordInput.value : '';
+
+        if (!password) {
+            showResult('adminResult', '❌ Please enter password', false);
+            return;
+        }
+        try {
+            const res = await fetch(API_BASE + '/Session/admin', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({password: password})
+            });
+            const data = await parseResponse(res);
+            if (res.ok && typeof data === 'object' && data !== null && 'sessionId' in data) {
+                adminSessionId = data.sessionId;
+                showResult('adminResult', '✅ Login successful!', true);
+                const panel = document.getElementById('createAccountPanel');
+                if (panel) panel.classList.remove('hidden');
+            } else {
+                showResult('adminResult', '❌ ' + extractErrorMessage(data), false);
+            }
+        } catch (e) {
+            showResult('adminResult', '❌ Connection error: ' + (e instanceof Error ? e.message : String(e)), false);
+        }
+    }
+
+    async function createAccount() {
+        const accountNumberInput = document.getElementById('newAccountNumber');
+        const pinCodeInput = document.getElementById('newPinCode');
+        const balanceInput = document.getElementById('newBalance');
+
+        const accountNumber = accountNumberInput ? accountNumberInput.value : '';
+        const pinCode = pinCodeInput ? pinCodeInput.value : '';
+        const amount = balanceInput ? parseFloat(balanceInput.value) || 0 : 0;
+
+        if (!accountNumber) {
+            showResult('createAccountResult', '❌ Please enter account number', false);
+            return;
+        }
+        if (!pinCode || pinCode.length !== 4 || !/^\d{4}$/.test(pinCode)) {
+            showResult('createAccountResult', '❌ PIN code must be 4 digits', false);
+            return;
+        }
+        if (amount < 0) {
+            showResult('createAccountResult', '❌ Balance cannot be negative', false);
+            return;
+        }
+
+        try {
+            const res = await fetch(API_BASE + '/Account', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    sessionId: adminSessionId,
+                    accountNumber: accountNumber,
+                    pinCode: pinCode,
+                    amount: amount
+                })
+            });
+            const data = await parseResponse(res);
+            if (res.ok && typeof data === 'object' && data !== null) {
+                const accId = 'accountId' in data ? data.accountId : 'N/A';
+                const accNum = 'accountNumber' in data ? data.accountNumber : 'N/A';
+                const accBal = 'balance' in data ? data.balance : 0;
+                showResult('createAccountResult',
+                    '✅ Account created!\nID: ' + accId + '\nNumber: ' + accNum + '\nBalance: $' + accBal, true);
+            } else {
+                showResult('createAccountResult', '❌ ' + extractErrorMessage(data), false);
+            }
+        } catch (e) {
+            showResult('createAccountResult', '❌ Connection error: ' + (e instanceof Error ? e.message : String(e)), false);
+        }
+    }
+
+    async function loginUser() {
+        const accountIdInput = document.getElementById('accountId');
+        const pinCodeInput = document.getElementById('pinCode');
+
+        const accountId = accountIdInput ? accountIdInput.value : '';
+        const pinCode = pinCodeInput ? pinCodeInput.value : '';
+
+        if (!accountId) {
+            showResult('userLoginResult', '❌ Please enter Account ID', false);
+            return;
+        }
+        if (!pinCode) {
+            showResult('userLoginResult', '❌ Please enter PIN code', false);
+            return;
+        }
+
+        const guidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        if (!guidRegex.test(accountId)) {
+            showResult('userLoginResult', '❌ Invalid Account ID format (must be GUID)', false);
+            return;
+        }
+
+        try {
+            const res = await fetch(API_BASE + '/Session/user', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({accountId: accountId, pinCode: pinCode})
+            });
+            const data = await parseResponse(res);
+            if (res.ok && typeof data === 'object' && data !== null && 'sessionId' in data) {
+                userSessionId = data.sessionId;
+                const sessionDisplay = document.getElementById('sessionDisplay');
+                if (sessionDisplay) sessionDisplay.textContent = String(userSessionId);
+
+                const loginPanel = document.getElementById('userLoginPanel');
+                const opsPanel = document.getElementById('operationsPanel');
+                const loginResult = document.getElementById('userLoginResult');
+
+                if (loginPanel) loginPanel.classList.add('hidden');
+                if (opsPanel) opsPanel.classList.remove('hidden');
+                if (loginResult) loginResult.classList.add('hidden');
+
+                await updateBalance();
+            } else {
+                showResult('userLoginResult', '❌ ' + extractErrorMessage(data), false);
+            }
+        } catch (e) {
+            showResult('userLoginResult', '❌ Connection error: ' + (e instanceof Error ? e.message : String(e)), false);
+        }
+    }
+
+    async function updateBalance() {
+        try {
+            const res = await fetch(API_BASE + '/Account/' + userSessionId + '/balance');
+            const data = await parseResponse(res);
+            if (res.ok && typeof data === 'object' && data !== null && 'balance' in data) {
+                const balanceEl = document.getElementById('currentBalance');
+                if (balanceEl) balanceEl.textContent = Number(data.balance).toFixed(2);
+            }
+        } catch (e) {
+            console.error('Error updating balance:', e);
+        }
+    }
+
+    async function deposit() {
+        const amountInput = document.getElementById('amount');
+        const amount = amountInput ? parseFloat(amountInput.value) : 0;
+
+        if (!amount || amount <= 0) {
+            showResult('operationResult', '❌ Please enter a valid amount (greater than 0)', false);
+            return;
+        }
+        try {
+            const res = await fetch(API_BASE + '/Account/deposit', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({sessionId: userSessionId, amount: amount})
+            });
+            const data = await parseResponse(res);
+            if (res.ok) {
+                showResult('operationResult', '✅ Deposited $' + amount, true);
+                await updateBalance();
+            } else {
+                showResult('operationResult', '❌ ' + extractErrorMessage(data), false);
+            }
+        } catch (e) {
+            showResult('operationResult', '❌ Connection error: ' + (e instanceof Error ? e.message : String(e)), false);
+        }
+        if (amountInput) amountInput.value = '';
+    }
+
+    async function withdraw() {
+        const amountInput = document.getElementById('amount');
+        const amount = amountInput ? parseFloat(amountInput.value) : 0;
+
+        if (!amount || amount <= 0) {
+            showResult('operationResult', '❌ Please enter a valid amount (greater than 0)', false);
+            return;
+        }
+        try {
+            const res = await fetch(API_BASE + '/Account/withdrawal', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({sessionId: userSessionId, amount: amount})
+            });
+            const data = await parseResponse(res);
+            if (res.ok) {
+                showResult('operationResult', '✅ Withdrawn $' + amount, true);
+                await updateBalance();
+            } else {
+                showResult('operationResult', '❌ ' + extractErrorMessage(data), false);
+            }
+        } catch (e) {
+            showResult('operationResult', '❌ Connection error: ' + (e instanceof Error ? e.message : String(e)), false);
+        }
+        if (amountInput) amountInput.value = '';
+    }
+
+    async function getHistory() {
+        const list = document.getElementById('historyList');
+        const historyPanel = document.getElementById('historyPanel');
+
+        if (!list || !historyPanel) return;
+
+        try {
+            const res = await fetch(API_BASE + '/Account/' + userSessionId + '/history');
+            const data = await parseResponse(res);
+
+            if (res.ok) {
+                if (!Array.isArray(data) || data.length === 0) {
+                    list.innerHTML = '<p class="history-empty">No transactions yet</p>';
+                } else {
+                    list.innerHTML = data.map(function (t) {
+                        const isDeposit = t.type === 'Deposit';
+                        const typeClass = isDeposit ? 'history-deposit' : 'history-withdrawal';
+                        const typeText = isDeposit ? '➕ Deposit' : '➖ Withdrawal';
+                        const sign = isDeposit ? '+' : '-';
+                        const transactionAmount = 'amount' in t ? t.amount : 0;
+                        const transactionBalance = 'balance' in t ? t.balance : 0;
+                        const transactionDate = 'date' in t ? new Date(t.date).toLocaleString('en-US') : '';
+
+                        return '<div class="history-item ' + typeClass + '">' +
+                            '<div>' +
+                            '<span>' + typeText + '</span>' +
+                            '<div class="history-meta">' + transactionDate + '</div>' +
+                            '</div>' +
+                            '<div class="history-right">' +
+                            '<span>' + sign + '$' + transactionAmount + '</span>' +
+                            '<div class="history-meta">Balance: $' + transactionBalance + '</div>' +
+                            '</div>' +
+                            '</div>';
+                    }).join('');
+                }
+            } else {
+                list.innerHTML = '<p class="history-error">❌ ' + extractErrorMessage(data) + '</p>';
+            }
+
+            historyPanel.classList.remove('hidden');
+        } catch (e) {
+            console.error('Error loading history:', e);
+            list.innerHTML = '<p class="history-error">❌ Error: ' + (e instanceof Error ? e.message : String(e)) + '</p>';
+            historyPanel.classList.remove('hidden');
+        }
+    }
+
+    function hideHistory() {
+        const panel = document.getElementById('historyPanel');
+        if (panel) panel.classList.add('hidden');
+    }
+
+    function logout() {
+        userSessionId = null;
+
+        const opsPanel = document.getElementById('operationsPanel');
+        const loginPanel = document.getElementById('userLoginPanel');
+        const historyPanel = document.getElementById('historyPanel');
+        const opResult = document.getElementById('operationResult');
+        const accountIdInput = document.getElementById('accountId');
+        const pinCodeInput = document.getElementById('pinCode');
+
+        if (opsPanel) opsPanel.classList.add('hidden');
+        if (loginPanel) loginPanel.classList.remove('hidden');
+        if (historyPanel) historyPanel.classList.add('hidden');
+        if (opResult) opResult.classList.add('hidden');
+        if (accountIdInput) accountIdInput.value = '';
+        if (pinCodeInput) pinCodeInput.value = '';
+    }
+</script>
+</body>
+</html>
